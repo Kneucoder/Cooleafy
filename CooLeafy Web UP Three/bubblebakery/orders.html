@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Cooleafy - Orders & AI Helper</title>
+    <style>
+        :root{
+            --bg:#f7f8fb; --card:#ffffff; --muted:#6b7280; --accent:#2f855a;
+            --accent-2:#2b6cb0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+        body{margin:0;background:var(--bg);color:#0f1724}
+        header{padding:18px 24px;border-bottom:1px solid #e6edf3;background:linear-gradient(90deg,#ffffff, #fbfcff)}
+        .wrap{max-width:1100px;margin:28px auto;display:grid;grid-template-columns:1fr 360px;gap:20px;padding:0 16px}
+        .card{background:var(--card);border-radius:10px;box-shadow:0 6px 18px rgba(20,30,50,0.06);padding:16px}
+        h1{margin:0;font-size:18px}
+        .muted{color:var(--muted);font-size:13px;margin-top:6px}
+        table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+        th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #eef2f6}
+        th{font-weight:600;color:#0f1724;font-size:13px}
+        .status{font-weight:600;padding:6px 8px;border-radius:999px;font-size:12px;display:inline-block}
+        .s-wait{background:#fff7ed;color:#92400e}
+        .s-prep{background:#fffbea;color:#b45309}
+        .s-ready{background:#ecfdf5;color:#065f46}
+        .s-done{background:#e6f0ff;color:#1e40af}
+        .find{display:flex;gap:8px;margin-top:12px}
+        .find input{flex:1;padding:8px;border-radius:8px;border:1px solid #dbe7f0}
+        .find button{background:var(--accent);color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+        .small{font-size:13px;color:var(--muted)}
+        .ai-panel{display:flex;flex-direction:column;height:560px}
+        .chat-window{flex:1;border-radius:8px;padding:10px;overflow:auto;border:1px solid #e6edf3;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+        .msg{max-width:82%;margin:8px 0;padding:10px 12px;border-radius:12px;line-height:1.35}
+        .user{margin-left:auto;background:#e6f0ff;color:#082a66}
+        .bot{background:#0f1724;color:#fff}
+        .chat-input{display:flex;gap:8px;margin-top:10px}
+        .chat-input input{flex:1;padding:10px;border-radius:10px;border:1px solid #dbe7f0}
+        .chat-input button{background:var(--accent-2);color:white;border:none;padding:10px 12px;border-radius:10px;cursor:pointer}
+        .highlight{background:linear-gradient(90deg,#fff7ed,#fffef6);border-radius:6px;padding:6px 8px}
+        footer{margin-top:28px;text-align:center;color:var(--muted);font-size:13px}
+        .auth{display:flex;gap:8px;align-items:center}
+        .auth input{padding:8px;border:1px solid #dbe7f0;border-radius:8px}
+        .auth button{padding:8px 10px;border-radius:8px;border:none;background:#111827;color:#fff;cursor:pointer}
+        .add-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+        .add-form input,.add-form select{padding:8px;border-radius:8px;border:1px solid #dbe7f0}
+        .meta{font-size:12px;color:var(--muted)}
+        @media (max-width:980px){.wrap{grid-template-columns:1fr;}.ai-panel{height:380px}}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Cooleafy — Current Orders</h1>
+        <div class="muted">Public queue and light AI helper for questions about Cooleafy organic cookies.</div>
+    </header>
+
+    <main class="wrap">
+        <section class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                    <strong>Orders Queue</strong>
+                    <div class="small">Public view of all current orders. Positions update live (browser demo).</div>
+                </div>
+                <div style="text-align:right">
+                    <button id="demoAdd" style="background:#111827;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Add Demo Order</button>
+                </div>
+            </div>
+
+            <div style="margin-top:12px">
+                <div class="find">
+                    <input id="lookup" placeholder="Enter Order ID or Customer name to find your place (e.g., ORD-102)" />
+                    <button id="btnLookup">Find my place</button>
+                </div>
+                <div id="position" style="margin-top:8px" class="small"></div>
+
+                <!-- AUTH / ORDER-TAKER UI -->
+                <div style="margin-top:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+                    <div id="authArea" class="auth" aria-live="polite"></div>
+                    <div id="takerInfo" class="meta" style="text-align:right"></div>
+                </div>
+
+                <!-- Add order form shown only to logged-in taker -->
+                <div id="addOrderWrap" style="margin-top:12px;display:none">
+                    <div style="font-weight:600;margin-bottom:6px">Add Order (order taker)</div>
+                    <form id="addOrderForm" class="add-form" onsubmit="return false;">
+                        <input id="newName" placeholder="Customer name (required)" />
+                        <input id="newItems" placeholder="Items (e.g., Chocolate Chip (6))" />
+                        <select id="newStatus">
+                            <option value="Waiting">Waiting</option>
+                            <option value="Preparing">Preparing</option>
+                            <option value="Ready">Ready</option>
+                            <option value="Done">Done</option>
+                        </select>
+                        <input id="newId" placeholder="Order ID (optional, auto-generated)" />
+                        <button id="addOrderBtn" style="background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer">Add Order</button>
+                        <div class="meta" style="width:100%">Note: only authenticated "order taker" can add orders in this demo. Session persists in this browser.</div>
+                    </form>
+                </div>
+
+                <table id="ordersTable" aria-live="polite" style="margin-top:12px">
+                    <thead>
+                        <tr><th>#</th><th>Order ID</th><th>Customer</th><th>Items</th><th>Status</th><th>Waiting</th></tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:12px;align-items:center;flex-wrap:wrap">
+                <div class="small">Queue snapshot generated in your browser for demo purposes. For account-specific status, use Order ID.</div>
+                <button id="refresh" style="background:#fff;border:1px solid #dbe7f0;padding:8px 12px;border-radius:8px;cursor:pointer">Refresh View</button>
+            </div>
+        </section>
+
+        <aside class="card ai-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <div>
+                    <strong>Cooleafy AI Helper</strong>
+                    <div class="small">Ask about ingredients, pickup times, menu, or how to check your order.</div>
+                </div>
+                <div class="small" style="color:var(--muted)">Bot (demo)</div>
+            </div>
+
+            <div id="chat" class="chat-window" role="log" aria-live="polite"></div>
+
+            <form id="chatForm" class="chat-input" onsubmit="return false;">
+                <input id="chatInput" placeholder="Ask about cookies, ingredients, pickup, or order lookup..." autocomplete="off"/>
+                <button id="sendBtn">Ask</button>
+            </form>
+        </aside>
+    </main>
+
+    <footer>
+        Cooleafy • Organic Cookies — Public queue demo
+    </footer>
+
+    <script>
+        // Demo orders data (this page runs entirely in browser)
+        let orders = [
+            {id:'ORD-101', name:'Ava M.', items:'Assorted Organic Cookies (12)', status:'Waiting', tsStart:Date.now()-1000*60*25},
+            {id:'ORD-102', name:'Ben K.', items:'Chocolate Chip (6)', status:'Preparing', tsStart:Date.now()-1000*60*20},
+            {id:'ORD-103', name:'Chen L.', items:'Oat & Raisin (8)', status:'Preparing', tsStart:Date.now()-1000*60*18},
+            {id:'ORD-104', name:'Dana S.', items:'Vegan Double Chocolate (10)', status:'Ready', tsStart:Date.now()-1000*60*12},
+            {id:'ORD-105', name:'Evan R.', items:'Assorted Organic Cookies (24)', status:'Waiting', tsStart:Date.now()-1000*60*5}
+        ];
+
+        // Persistence keys
+        const STORAGE_KEY = 'cooleafy_demo_orders_v1';
+        const SESSION_KEY = 'cooleafy_demo_session_v1';
+
+        // Simple demo credentials (DO NOT use in production). Change as needed.
+        const DEMO_CREDENTIALS = { username: 'taker', password: 'secret' };
+
+        // Load saved orders and session
+        function loadStored(){
+            try{
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if(raw) {
+                    const loaded = JSON.parse(raw);
+                    // migrate old ts -> tsStart if present
+                    orders = loaded.map(o => ({...o, tsStart: o.tsStart || o.ts || Date.now()}));
+                }
+            }catch(e){}
+        }
+        function store(){
+            try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); }catch(e){}
+        }
+        loadStored();
+
+        // Session helpers
+        function saveSession(user){
+            try{ localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }catch(e){}
+        }
+        function clearSession(){
+            try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+        }
+        function getSession(){
+            try{ const raw = localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+        }
+
+        // DOM refs
+        const tbody = document.querySelector('#ordersTable tbody');
+        const authArea = document.getElementById('authArea');
+        const takerInfo = document.getElementById('takerInfo');
+        const addOrderWrap = document.getElementById('addOrderWrap');
+
+        // render table (sorting by tsStart)
+        function render(){
+            orders.sort((a,b)=>a.tsStart - b.tsStart);
+            tbody.innerHTML = '';
+            const now = Date.now();
+            orders.forEach((o, idx)=>{
+                const tr = document.createElement('tr');
+                tr.id = 'row-'+o.id;
+                tr.innerHTML = `
+                    <td>${idx+1}</td>
+                    <td>${o.id}</td>
+                    <td>${escapeHtml(o.name)}</td>
+                    <td>${escapeHtml(o.items)}</td>
+                    <td>${statusBadge(o.status)}</td>
+                    <td>${formatElapsed(now - (o.tsStart || now))}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function statusBadge(s){
+            const map = { 'Waiting':'s-wait', 'Preparing':'s-prep', 'Ready':'s-ready', 'Done':'s-done' };
+            const cls = map[s] || 's-wait';
+            return `<span class="status ${cls}">${s}</span>`;
+        }
+
+        function escapeHtml(text){
+            return String(text).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        // find position unsorted: we use sorted order for display, so find index after sorting by tsStart
+        function findPosition(query){
+            if(!query) return null;
+            query = query.trim().toLowerCase();
+            // create sorted copy
+            const sorted = [...orders].sort((a,b)=>a.tsStart - b.tsStart);
+            for(let i=0;i<sorted.length;i++){
+                if(sorted[i].id.toLowerCase() === query || sorted[i].name.toLowerCase() === query){
+                    return {index:i, order:sorted[i]};
+                }
+            }
+            for(let i=0;i<sorted.length;i++){
+                if(sorted[i].name.toLowerCase().includes(query)){
+                    return {index:i, order:sorted[i]};
+                }
+            }
+            return null;
+        }
+
+        // lookup UI
+        document.getElementById('btnLookup').addEventListener('click', ()=>{
+            const q = document.getElementById('lookup').value;
+            const pos = findPosition(q);
+            const px = document.getElementById('position');
+            if(!q){ px.innerHTML = '<span class="small">Enter an Order ID (e.g., ORD-102) or customer name to find your place.</span>'; return; }
+            if(!pos){
+                px.innerHTML = `<span class="small">No matching order found. Check your Order ID or name. If you recently placed an order, wait a moment and refresh.</span>`;
+            } else {
+                px.innerHTML = `<div class="highlight">Your position in line: <strong>${pos.index+1}</strong> — Order ${pos.order.id} (${escapeHtml(pos.order.name)}), status: ${pos.order.status}</div>`;
+                document.querySelectorAll('tr').forEach(t=>t.style.background='');
+                const row = document.getElementById('row-'+pos.order.id);
+                if(row){ row.style.background = '#fffbe6'; row.scrollIntoView({behavior:'smooth',block:'center'}); }
+            }
+        });
+
+        // Demo add
+        document.getElementById('demoAdd').addEventListener('click', ()=>{
+            const num = Math.floor(100 + Math.random()*900);
+            const id = 'ORD-' + (100 + orders.length + num);
+            const names = ['Finn','Greta','Hugo','Ivy','Jules','Kara'];
+            const items = ['Assorted Organic Cookies (12)','Chocolate Chip (6)','Oat & Raisin (8)','Vegan Double Chocolate (10)'];
+            const newOrder = {
+                id,
+                name: names[Math.floor(Math.random()*names.length)],
+                items: items[Math.floor(Math.random()*items.length)],
+                status: 'Waiting',
+                tsStart: Date.now()
+            };
+            orders.push(newOrder);
+            store();
+            render();
+            document.getElementById('lookup').value = newOrder.id;
+            document.getElementById('btnLookup').click();
+        });
+
+        // AUTH UI (demo)
+        function renderAuthUI(){
+            const session = getSession();
+            authArea.innerHTML = '';
+            if(session && session.username){
+                addOrderWrap.style.display = 'block';
+                takerInfo.textContent = `Logged in as "${session.username}" — you can add orders.`;
+                const logoutBtn = document.createElement('button');
+                logoutBtn.textContent = 'Logout';
+                logoutBtn.onclick = ()=>{
+                    clearSession();
+                    renderAuthUI();
+                };
+                const userLabel = document.createElement('div');
+                userLabel.className = 'meta';
+                userLabel.style.marginRight = '6px';
+                userLabel.textContent = `User: ${session.username}`;
+                authArea.appendChild(userLabel);
+                authArea.appendChild(logoutBtn);
+            } else {
+                addOrderWrap.style.display = 'none';
+                takerInfo.textContent = '';
+                // login fields
+                const userIn = document.createElement('input');
+                userIn.placeholder = 'username';
+                userIn.id = 'loginUser';
+                const passIn = document.createElement('input');
+                passIn.placeholder = 'password';
+                passIn.type = 'password';
+                passIn.id = 'loginPass';
+                const loginBtn = document.createElement('button');
+                loginBtn.textContent = 'Order Taker Login';
+                loginBtn.onclick = ()=>{
+                    const u = (document.getElementById('loginUser').value||'').trim();
+                    const p = (document.getElementById('loginPass').value||'').trim();
+                    if(!u || !p){ alert('Enter username and password (demo)'); return; }
+                    if(u === DEMO_CREDENTIALS.username && p === DEMO_CREDENTIALS.password){
+                        saveSession({ username: u, loggedAt: Date.now() });
+                        renderAuthUI();
+                    } else {
+                        alert('Invalid demo credentials. Use username: "taker" password: "secret"');
+                    }
+                };
+                authArea.appendChild(userIn);
+                authArea.appendChild(passIn);
+                authArea.appendChild(loginBtn);
+            }
+        }
+        renderAuthUI();
+
+        // Add order form (only available when logged in)
+        document.getElementById('addOrderBtn').addEventListener('click', ()=>{
+            const session = getSession();
+            if(!session){ alert('You must be logged in as an order taker to add orders.'); return; }
+            const name = (document.getElementById('newName').value||'').trim();
+            const items = (document.getElementById('newItems').value||'').trim() || 'Assorted Organic Cookies (12)';
+            const status = document.getElementById('newStatus').value;
+            let id = (document.getElementById('newId').value||'').trim();
+            if(!name){ alert('Customer name is required'); return; }
+            if(!id){
+                // generate unique id
+                const base = 100 + Math.floor(Math.random()*900);
+                id = 'ORD-' + (orders.length + base);
+            }
+            // ensure unique id
+            if(orders.some(o=>o.id.toLowerCase() === id.toLowerCase())){
+                alert('Order ID already exists. Choose a different ID.');
+                return;
+            }
+            const newOrder = { id, name, items, status, tsStart: Date.now(), createdBy: session.username };
+            orders.push(newOrder);
+            store();
+            render();
+            document.getElementById('newName').value = '';
+            document.getElementById('newItems').value = '';
+            document.getElementById('newId').value = '';
+            document.getElementById('lookup').value = id;
+            document.getElementById('btnLookup').click();
+        });
+
+        // format elapsed ms -> human (h m s)
+        function formatElapsed(ms){
+            const s = Math.floor(ms/1000);
+            if(s < 60) return s + 's';
+            const m = Math.floor(s/60);
+            if(m < 60) return m + 'm ' + (s%60) + 's';
+            const h = Math.floor(m/60);
+            return h + 'h ' + (m%60) + 'm';
+        }
+
+        // Basic "AI" bot with canned answers and light matching (unchanged)
+        const chat = document.getElementById('chat');
+        const chatInput = document.getElementById('chatInput');
+        function botSay(text){
+            const d = document.createElement('div');
+            d.className = 'msg bot';
+            d.textContent = text;
+            chat.appendChild(d);
+            chat.scrollTop = chat.scrollHeight;
+        }
+        function userSay(text){
+            const d = document.createElement('div');
+            d.className = 'msg user';
+            d.textContent = text;
+            chat.appendChild(d);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        botSay('Hi! I can answer quick questions about Cooleafy organic cookies, ingredients, pickup times, and how to find your order. Try: "What ingredients are in the chocolate chip?" or "Where is my order ORD-102?"');
+
+        document.getElementById('sendBtn').addEventListener('click', handleChat);
+        chatInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') handleChat(); });
+
+        function handleChat(){
+            const q = chatInput.value.trim();
+            if(!q) return;
+            userSay(q);
+            chatInput.value = '';
+            setTimeout(()=>respond(q), 300);
+        }
+
+        function respond(q){
+            const s = q.toLowerCase();
+
+            if(s.includes('ord-') || s.match(/\bord(?:er)?\s*\-?\d{2,}/) || s.includes('where is my order') || s.includes('my order')){
+                const m = s.match(/(ord[\- ]?\d+)/i);
+                const id = m ? m[1].toUpperCase().replace(' ','').replace('ORD','ORD') : null;
+                const found = id ? findPosition(id) : findPosition(q);
+                if(found){
+                    botSay(`Order ${found.order.id} for ${found.order.name} is currently position ${found.index+1} in the queue (status: ${found.order.status}).`);
+                    return;
+                } else if(s.includes('order') && s.includes('where')){
+                    botSay('I could not find a matching order in the public queue. Please double-check your Order ID or contact us with your receipt.');
+                    return;
+                }
+            }
+
+            if(/ingredient|what.*in|contains|contains gluten|allergen|nut|dairy|egg/.test(s)){
+                botSay('Most Cooleafy cookies are organic and made with simple ingredients. Common allergens include wheat (gluten), eggs, dairy, and tree nuts in some flavors. If you have a specific flavor in mind, ask its name and I will list typical ingredients.');
+                return;
+            }
+            if(/chocolate chip|choc chip|double choc|double chocolate/.test(s)){
+                botSay('Our Chocolate Chip: organic flour, organic brown sugar, organic butter, eggs, sea salt, baking soda, and organic chocolate chips. Vegan options available on select days — ask about "vegan chocolate".');
+                return;
+            }
+            if(/vegan|dairy free|plant based/.test(s)){
+                botSay('We offer vegan cookie options made without dairy or eggs when noted. Vegan availability can vary by day. Ask which flavors are vegan today or check the menu at pickup.');
+                return;
+            }
+            if(/gluten|gluten free/.test(s)){
+                botSay('Some cookies may be available gluten-free but cross-contact may occur. For strict gluten-free needs, please contact us directly before ordering.');
+                return;
+            }
+            if(/price|cost|how much|price of/.test(s)){
+                botSay('Prices vary by pack size and flavor. Typical ranges: small boxes $6–$12, larger boxes $12–$28. For exact pricing, check the product listing or contact the shop.');
+                return;
+            }
+            if(/pickup|pick up|ready for pickup|when.*pickup|pickup times/.test(s)){
+                botSay('Pickup times are typically 10:00–18:00 local time, same-day pickup depends on order volume. Ready orders are marked "Ready" in the queue. If your order is "Ready", please collect within the pickup window.');
+                return;
+            }
+            if(/shipping|delivery|deliveries|delivery time/.test(s)){
+                botSay('We offer local delivery in select areas. Delivery times and fees depend on location. For delivery status, provide your Order ID or contact support.');
+                return;
+            }
+            if(/menu|what.*cookies|flavors|today.*available/.test(s)){
+                botSay('Common flavors: Chocolate Chip, Oat & Raisin, Vegan Double Chocolate, Lemon Shortbread, and seasonal specials. Ask "today\'s flavors" or check the menu at the storefront.');
+                return;
+            }
+            if(/hello|hi|hey|thanks|thank you/.test(s)){
+                botSay('Hi — happy to help. Ask about ingredients, pickup, order lookup, or menu.');
+                return;
+            }
+
+            botSay('I\'m sorry — I don\'t have that exact info. Try asking about ingredients, pickup times, or give an Order ID (like ORD-102) to look up a public queue position. For account or payment issues, contact support.');
+        }
+
+        // Periodically update elapsed times and auto-render small parts
+        setInterval(()=>{ render(); }, 5000);
+
+        document.getElementById('refresh').addEventListener('click', render);
+
+        // initial render
+        render();
+    </script>
+</body>
+</html>

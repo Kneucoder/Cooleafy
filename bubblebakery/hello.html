@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Customer Feedback — Bubble Bakery</title>
+    <meta name="description" content="Customer experience feedback form for Bubble Bakery" />
+     
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <style>
+        :root{
+            --bg:#fbfbff;
+            --card:#ffffff;
+            --muted:#6b7280;
+            --accent:#d97706;
+            --accent-2:#f97316;
+            --radius:12px;
+            --shadow: 0 6px 18px rgba(16,24,40,0.08);
+            --max-width:780px;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            color: #0f172a;
+        }
+
+        *{box-sizing:border-box}
+
+        body{
+            margin:0;
+            min-height:100vh;
+            background: linear-gradient(180deg,#fff 0%, #fbfbff 40%);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:32px;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        .container{
+            width:100%;
+            max-width:var(--max-width);
+            background:var(--card);
+            border-radius:var(--radius);
+            box-shadow:var(--shadow);
+            padding:28px;
+            overflow:hidden;
+            
+        }
+
+        header{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            margin-bottom:18px;
+        }
+
+        header h1{
+            margin:0;
+            font-size:20px;
+            letter-spacing:-0.2px;
+        }
+
+        header p{
+            margin:0;
+            color:var(--muted);
+            font-size:13px;
+        }
+
+        form{
+            display:grid;
+            grid-template-columns: 1fr 1fr;
+            gap:14px;
+        }
+
+        .full{grid-column:1/-1}
+
+        label{
+            display:block;
+            font-size:13px;
+            margin-bottom:6px;
+            color:#0b1220;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        textarea,
+        select{
+            width:100%;
+            padding:10px 12px;
+            border:1px solid #e6e9ef;
+            border-radius:10px;
+            background:#fff;
+            font-size:14px;
+            color:inherit;
+            outline:none;
+            transition:box-shadow .12s, border-color .12s;
+        }
+
+        input:focus, textarea:focus, select:focus{
+            border-color: rgba(217,119,6,0.9);
+            box-shadow: 0 4px 10px rgba(249,115,22,0.08);
+        }
+
+        textarea{
+            min-height:110px;
+            resize:vertical;
+        }
+
+        .rating{
+            display:flex;
+            gap:8px;
+            align-items:center;
+            flex-wrap:wrap;
+        }
+
+        .radio-inline{
+            display:flex;
+            gap:8px;
+            align-items:center;
+            background:#fff8f1;
+            border:1px solid #fee6d7;
+            padding:8px 10px;
+            border-radius:10px;
+            font-size:13px;
+        }
+
+        .controls{
+            display:flex;
+            align-items:center;
+            gap:12px;
+            flex-wrap:wrap;
+        }
+
+        .checkbox{
+            display:flex;
+            gap:8px;
+            align-items:center;
+            font-size:13px;
+        }
+
+        .btn{
+            appearance:none;
+            border:0;
+            background:linear-gradient(180deg,var(--accent),var(--accent-2));
+            color:white;
+            padding:10px 16px;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:600;
+            box-shadow: 0 8px 20px rgba(249,115,22,0.12);
+        }
+
+        .btn:disabled{opacity:.6; cursor:not-allowed}
+
+        .footer{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:18px;
+            gap:12px;
+        }
+
+        .muted{
+            color:var(--muted);
+            font-size:13px;
+        }
+
+        .success{
+            margin-top:12px;
+            padding:12px 14px;
+            border-radius:10px;
+            background:linear-gradient(180deg,#ecfdf5,#f0fdf4);
+            color:#065f46;
+            border:1px solid #bbf7d0;
+            display:none;
+        }
+
+        @media (max-width:700px){
+            form{grid-template-columns:1fr}
+            header{flex-direction:column;align-items:flex-start;gap:6px}
+        }
+    </style>
+</head>
+<body>
+    <div class="container" role="main">
+        <header>
+            <div>
+                <h1><h2 style="font-family:'Chewy', cursive;"> COOLEAFY <span style="padding: 5%; color: #82663c;font-family:'Chewy', cursive; text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000; 
+         flex-wrap: wrap; @media(max-width: 700px) {
+          flex-direction: column;
+         }" id="changeWord"></span></h2>
+
+<script>
+const words = ["Chewy", "Creamy", "Crunchy","Cheesy", "Crumbly", "Chocolaty", "Custardy", "Carefully Crispy", "Crafty Cookies", "Cookie Doughy", "Caramelized", "Citrusy", "Cozy", "Comforting", "Classic", "Colorful", "Craveable", "Creative", "Crowd-Pleasing", "Customizable"];
+let i = 0;
+
+function changeWord() {
+  document.getElementById("changeWord").textContent = words[i];
+  i = (i + 1) % words.length;
+}
+changeWord();
+setInterval(changeWord, 1000);
+</script> <br></h1>
+                <p class="muted">We appreciate your visit. Tell us about your experience so we can improve.</p>
+            </div>
+            <div class="muted">Thank you for helping us grow!</div>
+        </header>
+
+        <form id="feedbackForm" novalidate>
+            <div>
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" placeholder="Jane Doe" required />
+            </div>
+
+            <div>
+                <label for="email">Email (optional)</label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" />
+            </div>
+
+            <div>
+                <label for="visitDate">Visit date</label>
+                <input id="visitDate" name="visitDate" type="date" />
+            </div>
+
+            <div>
+                <label for="timeOfDay">Time of visit</label>
+                <select id="timeOfDay" name="timeOfDay">
+                    <option value="">Some time</option>
+                    <option>Morning</option>
+                    <option>Afternoon</option>
+                    <option>Evening</option>
+                </select>
+            </div>
+
+            <div class="full">
+                <label>Overall experience</label>
+                <div class="rating" role="radiogroup" aria-label="Overall rating">
+                    <label class="radio-inline"><input type="radio" name="rating" value="1" required /> 10/10</label>
+                    <label class="radio-inline"><input type="radio" name="rating" value="2" /> 11/10</label>
+                    <label class="radio-inline"><input type="radio" name="rating" value="3" /> 12/10</label>
+                    <label class="radio-inline"><input type="radio" name="rating" value="4" /> 13/10</label>
+                    <label class="radio-inline"><input type="radio" name="rating" value="5" /> Outstanding/10</label>
+                </div>
+            </div>
+
+            <div class="full">
+                <label for="comments">Constructive Comments and suggestions</label>
+                <textarea id="comments" name="comments" placeholder="Tell us what you enjoyed or what could be better..."></textarea>
+            </div>
+
+            <div>
+                <label>Would you recommend us?</label>
+                <div class="controls">
+                    <label class="radio-inline"><input type="radio" name="recommend" value="yes" required /> Yes</label>
+                    <label class="radio-inline"><input type="radio" name="recommend" value="maybe" /> YUP!</label>
+                    <label class="radio-inline"><input type="radio" name="recommend" value="no" /> Absolutely</label>
+                </div>
+            </div>
+
+            <div>
+                <label class="checkbox"><input type="checkbox" id="subscribe" name="subscribe" /> Sign me up for news & offers</label>
+            </div>
+
+            <div class="full" style="display:flex;gap:12px;align-items:center;">
+                <button class="btn" type="submit" id="submitBtn">Send feedback</button>
+                <div class="muted" aria-hidden="true">We won't share your personal info.</div>
+            </div>
+
+            <div class="success" id="success" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="footer">
+            <small class="muted">&copy; <span id="year"></span> Cooleafy Organic Cookies</small>
+
+            <script>
+            (function(){
+                const recipient = 'info@cooleafy.org';
+                const form = document.getElementById('feedbackForm');
+
+                // Try to send via EmailJS if configured, otherwise open user's mail client as fallback.
+                form.addEventListener('submit', function(e){
+                    // gather fields (mirror of existing collector)
+                    const rating = form.querySelector('input[name="rating"]:checked');
+                    const recommend = form.querySelector('input[name="recommend"]:checked');
+                    const data = {
+                        name: form.name.value.trim() || '',
+                        email: form.email.value.trim() || '',
+                        visitDate: form.visitDate.value || '',
+                        timeOfDay: form.timeOfDay.value || '',
+                        rating: rating ? rating.value : '',
+                        recommend: recommend ? recommend.value : '',
+                        comments: form.comments.value.trim() || ''
+                    };
+
+                    const body = [
+                        `Name: ${data.name}`,
+                        `Email: ${data.email}`,
+                        `Visit date: ${data.visitDate}`,
+                        `Time of visit: ${data.timeOfDay}`,
+                        `Overall rating: ${data.rating}`,
+                        `Recommend: ${data.recommend}`,
+                        '',
+                        'Comments:',
+                        data.comments
+                    ].join('\n');
+
+                    // If you use EmailJS, configure YOUR_SERVICE_ID, YOUR_TEMPLATE_ID and YOUR_USER_ID
+                    if (window.emailjs && emailjs.send) {
+                        emailjs.send('YOUR_SERVICE_ID','YOUR_TEMPLATE_ID',{
+                            to_email: recipient,
+                            subject: 'Website feedback — Cooleafy',
+                            message: body
+                        }).catch(()=>{/* ignore; main UI already handles success/failure */});
+                        return;
+                    }
+
+                    // Fallback: open user's mail client with prefilled message (won't send automatically)
+                    const mailto = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent('Website feedback — Cooleafy')}&body=${encodeURIComponent(body)}`;
+                    window.open(mailto, '_blank');
+                });
+            })();
+            </script>
+            <small class="muted">Feedback is anonymous unless you provide contact details.</small>
+        </div>
+    </div>
+
+    <script>
+        // Minimal JS to handle form submission and accessibility feedback
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        const form = document.getElementById('feedbackForm');
+        const success = document.getElementById('success');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            // simple required check for radio groups
+            const rating = form.querySelector('input[name="rating"]:checked');
+            const recommend = form.querySelector('input[name="recommend"]:checked');
+            if (!rating || !recommend) {
+                success.style.display = 'block';
+                success.style.background = '#fff4f2';
+                success.style.color = '#7f1d1d';
+                success.textContent = 'Please select your overall rating and whether you would recommend us.';
+                success.focus?.();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
+            // collect data
+            const data = {
+                name: form.name.value.trim() || null,
+                email: form.email.value.trim() || null,
+                visitDate: form.visitDate.value || null,
+                timeOfDay: form.timeOfDay.value || null,
+                rating: rating.value,
+                recommend: recommend.value,
+                comments: form.comments.value.trim() || null,
+                subscribe: form.subscribe.checked,
+                submittedAt: new Date().toISOString()
+            };
+
+            // Simulate async submission
+            setTimeout(() => {
+                console.log('Feedback submitted', data);
+                success.style.display = 'block';
+                success.style.background = 'linear-gradient(180deg,#ecfdf5,#f0fdf4)';
+                success.style.color = '#065f46';
+                success.textContent = 'Thank you — your feedback has been recorded. We appreciate your time!';
+                form.reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send feedback';
+            }, 700);
+        });
+    </script>
+</body>
+</html>
