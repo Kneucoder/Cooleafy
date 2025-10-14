@@ -46,6 +46,7 @@
       <!--Import Chewy font -->
 
     <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="main.css" />
   </head>
   <body>
     <header>
@@ -983,6 +984,7 @@ setInterval(changeWord, 1000);
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
+    <script src="main.js"></script>
     <script>
       function setActive(element) {
         const links = document.querySelectorAll(".link-menu");
@@ -1003,16 +1005,7 @@ setInterval(changeWord, 1000);
         }
       }
 
-      function sendWhatsAppMessage(button) {
-        const productName = button
-          .closest(".shop1")
-          .querySelector("h2").innerText;
-        const greeting = getGreeting();
-        const message = `Halo ${greeting}, saya mau beli roti *${productName}*.`;
-        const phoneNumber = "628123456789";
-        const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
-          message
-        )}`;
+      
         window.open(whatsappURL, "_blank");
       }
 
